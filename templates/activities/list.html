@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}党建活动{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>党建活动</h1>
+        <a href="{{ url_for('main.add_activity') }}" class="btn btn-primary">创建活动</a>
+    </div>
+
+    <!-- 状态筛选 -->
+    <div class="filter-bar">
+        <div class="category-tabs">
+            <a href="{{ url_for('main.activities') }}" class="tab {% if not status %}active{% endif %}">全部</a>
+            <a href="{{ url_for('main.activities', status='upcoming') }}" class="tab {% if status == 'upcoming' %}active{% endif %}">待开展</a>
+            <a href="{{ url_for('main.activities', status='ongoing') }}" class="tab {% if status == 'ongoing' %}active{% endif %}">进行中</a>
+            <a href="{{ url_for('main.activities', status='completed') }}" class="tab {% if status == 'completed' %}active{% endif %}">已完成</a>
+        </div>
+    </div>
+
+    <!-- 活动列表 -->
+    <div class="activities-grid">
+        {% for activity in activities %}
+        <div class="activity-card">
+            <div class="activity-header">
+                {% if activity.activity_type %}
+                <span class="tag tag-blue">{{ activity.activity_type }}</span>
+                {% endif %}
+                <span class="tag
+                    {% if activity.status == 'completed' %}tag-green
+                    {% elif activity.status == 'ongoing' %}tag-orange
+                    {% elif activity.status == 'cancelled' %}tag-gray
+                    {% else %}tag-purple{% endif %}">
+                    {% if activity.status == 'completed' %}已完成
+                    {% elif activity.status == 'ongoing' %}进行中
+                    {% elif activity.status == 'cancelled' %}已取消
+                    {% else %}待开展{% endif %}
+                </span>
+            </div>
+            <h3><a href="{{ url_for('main.view_activity', id=activity.id) }}">{{ activity.title }}</a></h3>
+            <p class="activity-desc">{{ activity.description[:100] if activity.description else '暂无描述' }}{% if activity.description and activity.description|length > 100 %}...{% endif %}</p>
+            <div class="activity-info">
+                <div class="info-item">
+                    <span class="info-icon">📅</span>
+                    <span>{{ activity.start_time.strftime('%m月%d日 %H:%M') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">📍</span>
+                    <span>{{ activity.location or '待定' }}</span>
+                </div>
+                {% if activity.max_participants %}
+                <div class="info-item">
+                    <span class="info-icon">👥</span>
+                    <span>{{ activity.participants|length }}/{{ activity.max_participants }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="activity-actions">
+                <a href="{{ url_for('main.view_activity', id=activity.id) }}" class="btn btn-sm btn-info">查看详情</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state full-width">
+            <p>暂无活动</p>
+            <a href="{{ url_for('main.add_activity') }}" class="btn btn-primary">创建第一个活动</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.activities', page=pagination.prev_num, status=status) }}" class="page-link">上一页</a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('main.activities', page=page_num, status=status) }}"
+                   class="page-link {% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.activities', page=pagination.next_num, status=status) }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

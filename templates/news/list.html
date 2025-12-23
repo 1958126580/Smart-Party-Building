@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}新闻公告{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>新闻公告</h1>
+        <a href="{{ url_for('main.add_news') }}" class="btn btn-primary">发布公告</a>
+    </div>
+
+    <!-- 分类筛选 -->
+    <div class="filter-bar">
+        <div class="category-tabs">
+            <a href="{{ url_for('main.news') }}" class="tab {% if not category %}active{% endif %}">全部</a>
+            <a href="{{ url_for('main.news', category='通知公告') }}" class="tab {% if category == '通知公告' %}active{% endif %}">通知公告</a>
+            <a href="{{ url_for('main.news', category='党建动态') }}" class="tab {% if category == '党建动态' %}active{% endif %}">党建动态</a>
+            <a href="{{ url_for('main.news', category='学习资料') }}" class="tab {% if category == '学习资料' %}active{% endif %}">学习资料</a>
+            <a href="{{ url_for('main.news', category='政策法规') }}" class="tab {% if category == '政策法规' %}active{% endif %}">政策法规</a>
+        </div>
+    </div>
+
+    <!-- 新闻列表 -->
+    <div class="news-list-container">
+        {% for news in news_list %}
+        <div class="news-card">
+            <div class="news-content">
+                <div class="news-header">
+                    {% if news.is_top %}
+                    <span class="tag tag-red">置顶</span>
+                    {% endif %}
+                    {% if news.category %}
+                    <span class="tag tag-blue">{{ news.category }}</span>
+                    {% endif %}
+                </div>
+                <h3 class="news-title">
+                    <a href="{{ url_for('main.view_news', id=news.id) }}">{{ news.title }}</a>
+                </h3>
+                <p class="news-excerpt">{{ news.content[:150] }}{% if news.content|length > 150 %}...{% endif %}</p>
+                <div class="news-meta">
+                    <span>{{ news.author.name if news.author else '管理员' }}</span>
+                    <span>{{ news.created_at.strftime('%Y-%m-%d') }}</span>
+                    <span>阅读 {{ news.views }}</span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>暂无新闻公告</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.news', page=pagination.prev_num, category=category) }}" class="page-link">上一页</a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('main.news', page=page_num, category=category) }}"
+                   class="page-link {% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.news', page=pagination.next_num, category=category) }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

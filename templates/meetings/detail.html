@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ meeting.title }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <a href="{{ url_for('main.meetings') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-card">
+            <div class="detail-header">
+                <div class="meeting-tags">
+                    {% if meeting.meeting_type %}
+                    <span class="tag tag-blue">{{ meeting.meeting_type }}</span>
+                    {% endif %}
+                    <span class="tag
+                        {% if meeting.status == 'completed' %}tag-green
+                        {% elif meeting.status == 'cancelled' %}tag-gray
+                        {% else %}tag-orange{% endif %}">
+                        {% if meeting.status == 'completed' %}已完成
+                        {% elif meeting.status == 'cancelled' %}已取消
+                        {% else %}待召开{% endif %}
+                    </span>
+                </div>
+                <h1>{{ meeting.title }}</h1>
+            </div>
+
+            <div class="detail-section">
+                <h3>会议信息</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">会议时间</span>
+                        <span class="value">{{ meeting.meeting_date.strftime('%Y年%m月%d日 %H:%M') }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">会议地点</span>
+                        <span class="value">{{ meeting.location or '待定' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">主持人</span>
+                        <span class="value">{{ meeting.host.name if meeting.host else '待定' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if meeting.content %}
+            <div class="detail-section">
+                <h3>会议内容</h3>
+                <div class="detail-notes">
+                    {{ meeting.content }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if meeting.summary %}
+            <div class="detail-section">
+                <h3>会议纪要</h3>
+                <div class="detail-notes">
+                    {{ meeting.summary }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if meeting.status == 'scheduled' %}
+            <div class="detail-section">
+                <h3>操作</h3>
+                <form method="POST" action="{{ url_for('main.complete_meeting', id=meeting.id) }}">
+                    <div class="form-group">
+                        <label for="summary">会议纪要</label>
+                        <textarea id="summary" name="summary" rows="5" placeholder="请输入会议纪要..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">标记为已完成</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="detail-meta">
+                <span>创建时间：{{ meeting.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

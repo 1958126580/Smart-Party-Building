@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}党员详情 - {{ member.name }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>党员详情</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('main.edit_member', id=member.id) }}" class="btn btn-warning">编辑</a>
+            <a href="{{ url_for('main.members') }}" class="btn btn-secondary">返回列表</a>
+        </div>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-card">
+            <div class="detail-header">
+                <div class="member-avatar">
+                    {{ member.name[0] }}
+                </div>
+                <div class="member-basic">
+                    <h2>{{ member.name }}</h2>
+                    <span class="tag
+                        {% if member.member_type == '正式党员' %}tag-red
+                        {% elif member.member_type == '预备党员' %}tag-orange
+                        {% elif member.member_type == '入党积极分子' %}tag-blue
+                        {% else %}tag-gray{% endif %}">
+                        {{ member.member_type or '未定义' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>基本信息</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">性别</span>
+                        <span class="value">{{ member.gender or '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">出生日期</span>
+                        <span class="value">{{ member.birth_date.strftime('%Y年%m月%d日') if member.birth_date else '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">联系电话</span>
+                        <span class="value">{{ member.phone or '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">电子邮箱</span>
+                        <span class="value">{{ member.email or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>党组织信息</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">入党日期</span>
+                        <span class="value">{{ member.join_date.strftime('%Y年%m月%d日') if member.join_date else '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">转正日期</span>
+                        <span class="value">{{ member.become_formal_date.strftime('%Y年%m月%d日') if member.become_formal_date else '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">所属支部</span>
+                        <span class="value">{{ member.branch.name if member.branch else '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">所属部门</span>
+                        <span class="value">{{ member.department or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>工作信息</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">职务</span>
+                        <span class="value">{{ member.position or '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">职称</span>
+                        <span class="value">{{ member.title or '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">学历</span>
+                        <span class="value">{{ member.education or '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">学位</span>
+                        <span class="value">{{ member.degree or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if member.notes %}
+            <div class="detail-section">
+                <h3>备注</h3>
+                <div class="detail-notes">
+                    {{ member.notes }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="detail-meta">
+                <span>创建时间：{{ member.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                <span>更新时间：{{ member.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

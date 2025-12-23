@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}智慧党建{% endblock %} - 河套学院数学与计算机科学系</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="party-emblem">☆</span>
+            <span class="brand-text">智慧党建</span>
+            <span class="department-name">河套学院数学与计算机科学系</span>
+        </div>
+        <div class="nav-menu">
+            <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                <span class="nav-icon">📊</span> 工作台
+            </a>
+            <a href="{{ url_for('main.members') }}" class="nav-link {% if 'member' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">👥</span> 党员管理
+            </a>
+            <a href="{{ url_for('main.branches') }}" class="nav-link {% if 'branch' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">🏛️</span> 组织架构
+            </a>
+            <a href="{{ url_for('main.news') }}" class="nav-link {% if 'news' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📰</span> 新闻公告
+            </a>
+            <a href="{{ url_for('main.learning') }}" class="nav-link {% if 'learning' in request.endpoint or 'material' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📚</span> 学习中心
+            </a>
+            <a href="{{ url_for('main.fees') }}" class="nav-link {% if 'fee' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">💰</span> 党费管理
+            </a>
+            <a href="{{ url_for('main.meetings') }}" class="nav-link {% if 'meeting' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📅</span> 会议管理
+            </a>
+            <a href="{{ url_for('main.activities') }}" class="nav-link {% if 'activit' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">🎯</span> 党建活动
+            </a>
+            <a href="{{ url_for('main.statistics') }}" class="nav-link {% if 'statistics' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📈</span> 统计分析
+            </a>
+        </div>
+        <div class="nav-user">
+            <span class="user-name">{{ current_user.name }}</span>
+            <a href="{{ url_for('main.logout') }}" class="logout-btn">退出</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>© 2024 河套学院数学与计算机科学系党委 | 智慧党建平台</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

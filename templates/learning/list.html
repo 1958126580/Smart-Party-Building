@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}学习中心{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>学习中心</h1>
+        <a href="{{ url_for('main.add_material') }}" class="btn btn-primary">添加资料</a>
+    </div>
+
+    <!-- 分类筛选 -->
+    <div class="filter-bar">
+        <div class="category-tabs">
+            <a href="{{ url_for('main.learning') }}" class="tab {% if not category %}active{% endif %}">全部</a>
+            <a href="{{ url_for('main.learning', category='党章党规') }}" class="tab {% if category == '党章党规' %}active{% endif %}">党章党规</a>
+            <a href="{{ url_for('main.learning', category='重要讲话') }}" class="tab {% if category == '重要讲话' %}active{% endif %}">重要讲话</a>
+            <a href="{{ url_for('main.learning', category='党史学习') }}" class="tab {% if category == '党史学习' %}active{% endif %}">党史学习</a>
+            <a href="{{ url_for('main.learning', category='专题教育') }}" class="tab {% if category == '专题教育' %}active{% endif %}">专题教育</a>
+        </div>
+    </div>
+
+    <!-- 学习资料列表 -->
+    <div class="learning-grid">
+        {% for material in materials %}
+        <div class="learning-card">
+            <div class="learning-icon">
+                {% if material.material_type == 'video' %}📹
+                {% elif material.material_type == 'document' %}📄
+                {% else %}📖{% endif %}
+            </div>
+            <div class="learning-content">
+                <div class="learning-header">
+                    {% if material.is_required %}
+                    <span class="tag tag-red">必修</span>
+                    {% endif %}
+                    {% if material.category %}
+                    <span class="tag tag-blue">{{ material.category }}</span>
+                    {% endif %}
+                </div>
+                <h3><a href="{{ url_for('main.view_material', id=material.id) }}">{{ material.title }}</a></h3>
+                <p class="learning-excerpt">{{ material.content[:80] if material.content else '暂无简介' }}{% if material.content and material.content|length > 80 %}...{% endif %}</p>
+                <div class="learning-meta">
+                    <span>{{ material.created_at.strftime('%Y-%m-%d') }}</span>
+                    <span>学习 {{ material.views }} 次</span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state full-width">
+            <p>暂无学习资料</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.learning', page=pagination.prev_num, category=category) }}" class="page-link">上一页</a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('main.learning', page=page_num, category=category) }}"
+                   class="page-link {% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.learning', page=pagination.next_num, category=category) }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

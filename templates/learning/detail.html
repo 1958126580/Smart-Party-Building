@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ material.title }} - 学习中心{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <a href="{{ url_for('main.learning') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+
+    <article class="learning-article">
+        <header class="article-header">
+            <div class="article-tags">
+                {% if material.is_required %}
+                <span class="tag tag-red">必修</span>
+                {% endif %}
+                {% if material.category %}
+                <span class="tag tag-blue">{{ material.category }}</span>
+                {% endif %}
+                {% if material.material_type %}
+                <span class="tag tag-gray">
+                    {% if material.material_type == 'video' %}视频
+                    {% elif material.material_type == 'document' %}文档
+                    {% else %}文章{% endif %}
+                </span>
+                {% endif %}
+            </div>
+            <h1>{{ material.title }}</h1>
+            <div class="article-meta">
+                {% if material.source %}
+                <span>来源：{{ material.source }}</span>
+                {% endif %}
+                <span>发布时间：{{ material.created_at.strftime('%Y年%m月%d日') }}</span>
+                <span>学习次数：{{ material.views }}</span>
+            </div>
+        </header>
+
+        <div class="article-content">
+            {{ material.content|safe }}
+        </div>
+    </article>
+</div>
+{% endblock %}

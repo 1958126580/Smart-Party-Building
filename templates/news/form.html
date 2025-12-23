@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑公告' if news else '发布公告' }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>{{ '编辑公告' if news else '发布新公告' }}</h1>
+        <a href="{{ url_for('main.news') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" class="data-form">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="title">标题 <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" required
+                           value="{{ news.title if news else '' }}"
+                           placeholder="请输入公告标题">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">分类</label>
+                        <select id="category" name="category">
+                            <option value="">请选择分类</option>
+                            <option value="通知公告" {% if news and news.category == '通知公告' %}selected{% endif %}>通知公告</option>
+                            <option value="党建动态" {% if news and news.category == '党建动态' %}selected{% endif %}>党建动态</option>
+                            <option value="学习资料" {% if news and news.category == '学习资料' %}selected{% endif %}>学习资料</option>
+                            <option value="政策法规" {% if news and news.category == '政策法规' %}selected{% endif %}>政策法规</option>
+                        </select>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" name="is_top" {% if news and news.is_top %}checked{% endif %}>
+                            置顶显示
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="content">内容 <span class="required">*</span></label>
+                    <textarea id="content" name="content" rows="15" required
+                              placeholder="请输入公告内容...">{{ news.content if news else '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ '保存修改' if news else '发布公告' }}</button>
+                <a href="{{ url_for('main.news') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

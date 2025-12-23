@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ news.title }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <a href="{{ url_for('main.news') }}" class="btn btn-secondary">返回列表</a>
+        <a href="{{ url_for('main.edit_news', id=news.id) }}" class="btn btn-warning">编辑</a>
+    </div>
+
+    <article class="news-article">
+        <header class="article-header">
+            <div class="article-tags">
+                {% if news.is_top %}
+                <span class="tag tag-red">置顶</span>
+                {% endif %}
+                {% if news.category %}
+                <span class="tag tag-blue">{{ news.category }}</span>
+                {% endif %}
+            </div>
+            <h1>{{ news.title }}</h1>
+            <div class="article-meta">
+                <span>发布者：{{ news.author.name if news.author else '管理员' }}</span>
+                <span>发布时间：{{ news.created_at.strftime('%Y年%m月%d日 %H:%M') }}</span>
+                <span>阅读次数：{{ news.views }}</span>
+            </div>
+        </header>
+
+        <div class="article-content">
+            {{ news.content|safe }}
+        </div>
+
+        <footer class="article-footer">
+            <p>最后更新：{{ news.updated_at.strftime('%Y年%m月%d日 %H:%M') }}</p>
+        </footer>
+    </article>
+</div>
+{% endblock %}

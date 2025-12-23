@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}统计分析{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>统计分析</h1>
+    </div>
+
+    <div class="statistics-grid">
+        <!-- 党员类型分布 -->
+        <div class="stat-card-large">
+            <h3>党员类型分布</h3>
+            <div class="chart-container">
+                <div class="bar-chart">
+                    {% for type_name, count in member_types %}
+                    <div class="bar-item">
+                        <div class="bar-label">{{ type_name or '未定义' }}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar bar-red" style="width: {{ (count / (member_types|sum(attribute=1)) * 100) if member_types|sum(attribute=1) > 0 else 0 }}%"></div>
+                            <span class="bar-value">{{ count }}人</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="empty-text">暂无数据</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 性别分布 -->
+        <div class="stat-card-large">
+            <h3>性别分布</h3>
+            <div class="chart-container">
+                <div class="pie-stats">
+                    {% for gender, count in gender_stats %}
+                    <div class="pie-stat-item">
+                        <div class="pie-indicator {% if gender == '男' %}indicator-blue{% else %}indicator-pink{% endif %}"></div>
+                        <span class="pie-label">{{ gender or '未知' }}</span>
+                        <span class="pie-value">{{ count }}人</span>
+                    </div>
+                    {% else %}
+                    <p class="empty-text">暂无数据</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 学历分布 -->
+        <div class="stat-card-large">
+            <h3>学历分布</h3>
+            <div class="chart-container">
+                <div class="bar-chart">
+                    {% for edu, count in education_stats %}
+                    <div class="bar-item">
+                        <div class="bar-label">{{ edu or '未知' }}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar bar-blue" style="width: {{ (count / (education_stats|sum(attribute=1)) * 100) if education_stats|sum(attribute=1) > 0 else 0 }}%"></div>
+                            <span class="bar-value">{{ count }}人</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="empty-text">暂无数据</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 党费缴纳情况 -->
+        <div class="stat-card-large">
+            <h3>本月党费缴纳情况</h3>
+            <div class="chart-container">
+                <div class="fee-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ (fee_stats.paid / fee_stats.total * 100) if fee_stats.total > 0 else 0 }}%"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span>已缴纳：{{ fee_stats.paid }}人</span>
+                        <span>未缴纳：{{ fee_stats.total - fee_stats.paid }}人</span>
+                        <span>缴纳率：{{ '%.1f' | format((fee_stats.paid / fee_stats.total * 100) if fee_stats.total > 0 else 0) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 活动类型统计 -->
+        <div class="stat-card-large">
+            <h3>活动类型统计</h3>
+            <div class="chart-container">
+                <div class="bar-chart">
+                    {% for type_name, count in activity_stats %}
+                    <div class="bar-item">
+                        <div class="bar-label">{{ type_name or '其他' }}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar bar-green" style="width: {{ (count / (activity_stats|sum(attribute=1)) * 100) if activity_stats|sum(attribute=1) > 0 else 0 }}%"></div>
+                            <span class="bar-value">{{ count }}次</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="empty-text">暂无数据</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

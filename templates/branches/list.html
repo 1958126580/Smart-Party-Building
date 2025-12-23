@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}组织架构{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>组织架构</h1>
+        <a href="{{ url_for('main.add_branch') }}" class="btn btn-primary">添加支部</a>
+    </div>
+
+    <div class="org-structure">
+        <div class="org-header">
+            <div class="org-node org-root">
+                <span class="org-icon">🏛️</span>
+                <div class="org-info">
+                    <h3>数学与计算机科学系党委</h3>
+                    <p>河套学院</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="branches-grid">
+            {% for branch in branches %}
+            <div class="branch-card">
+                <div class="branch-header">
+                    <span class="branch-icon">🏢</span>
+                    <h3>{{ branch.name }}</h3>
+                </div>
+                <div class="branch-body">
+                    <p class="branch-desc">{{ branch.description or '暂无简介' }}</p>
+                    <div class="branch-stats">
+                        <div class="stat">
+                            <span class="stat-num">{{ branch.members|length }}</span>
+                            <span class="stat-label">党员</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num">{{ branch.established_date.strftime('%Y') if branch.established_date else '-' }}</span>
+                            <span class="stat-label">成立年份</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="branch-footer">
+                    <a href="{{ url_for('main.view_branch', id=branch.id) }}" class="btn btn-sm btn-info">查看详情</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>暂无党支部</p>
+                <a href="{{ url_for('main.add_branch') }}" class="btn btn-primary">创建第一个党支部</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

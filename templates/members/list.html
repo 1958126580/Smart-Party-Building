@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}党员管理{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>党员管理</h1>
+        <a href="{{ url_for('main.add_member') }}" class="btn btn-primary">添加党员</a>
+    </div>
+
+    <!-- 筛选 -->
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('main.members') }}" class="filter-form">
+            <div class="filter-group">
+                <select name="type" class="filter-select">
+                    <option value="">全部类型</option>
+                    <option value="正式党员" {% if member_type == '正式党员' %}selected{% endif %}>正式党员</option>
+                    <option value="预备党员" {% if member_type == '预备党员' %}selected{% endif %}>预备党员</option>
+                    <option value="入党积极分子" {% if member_type == '入党积极分子' %}selected{% endif %}>入党积极分子</option>
+                    <option value="入党申请人" {% if member_type == '入党申请人' %}selected{% endif %}>入党申请人</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="text" name="search" value="{{ search }}" placeholder="搜索党员姓名" class="filter-input">
+            </div>
+            <button type="submit" class="btn btn-secondary">搜索</button>
+        </form>
+    </div>
+
+    <!-- 党员列表 -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>党员类型</th>
+                    <th>入党日期</th>
+                    <th>所属支部</th>
+                    <th>职务</th>
+                    <th>联系电话</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('main.view_member', id=member.id) }}" class="link-primary">
+                            {{ member.name }}
+                        </a>
+                    </td>
+                    <td>{{ member.gender or '-' }}</td>
+                    <td>
+                        <span class="tag
+                            {% if member.member_type == '正式党员' %}tag-red
+                            {% elif member.member_type == '预备党员' %}tag-orange
+                            {% elif member.member_type == '入党积极分子' %}tag-blue
+                            {% else %}tag-gray{% endif %}">
+                            {{ member.member_type or '未定义' }}
+                        </span>
+                    </td>
+                    <td>{{ member.join_date.strftime('%Y-%m-%d') if member.join_date else '-' }}</td>
+                    <td>{{ member.branch.name if member.branch else '-' }}</td>
+                    <td>{{ member.position or '-' }}</td>
+                    <td>{{ member.phone or '-' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('main.view_member', id=member.id) }}" class="btn btn-sm btn-info">查看</a>
+                        <a href="{{ url_for('main.edit_member', id=member.id) }}" class="btn btn-sm btn-warning">编辑</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-row">暂无党员数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.members', page=pagination.prev_num, type=member_type, search=search) }}" class="page-link">上一页</a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('main.members', page=page_num, type=member_type, search=search) }}"
+                   class="page-link {% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.members', page=pagination.next_num, type=member_type, search=search) }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

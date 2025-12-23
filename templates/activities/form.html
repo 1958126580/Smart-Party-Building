@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑活动' if activity else '创建活动' }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>{{ '编辑活动' if activity else '创建新活动' }}</h1>
+        <a href="{{ url_for('main.activities') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" class="data-form">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="title">活动名称 <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" required
+                           value="{{ activity.title if activity else '' }}"
+                           placeholder="请输入活动名称">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="activity_type">活动类型</label>
+                        <select id="activity_type" name="activity_type">
+                            <option value="">请选择类型</option>
+                            <option value="主题党日" {% if activity and activity.activity_type == '主题党日' %}selected{% endif %}>主题党日</option>
+                            <option value="志愿服务" {% if activity and activity.activity_type == '志愿服务' %}selected{% endif %}>志愿服务</option>
+                            <option value="参观学习" {% if activity and activity.activity_type == '参观学习' %}selected{% endif %}>参观学习</option>
+                            <option value="专题研讨" {% if activity and activity.activity_type == '专题研讨' %}selected{% endif %}>专题研讨</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="max_participants">最大参与人数</label>
+                        <input type="number" id="max_participants" name="max_participants" min="1"
+                               value="{{ activity.max_participants if activity else '' }}"
+                               placeholder="不限">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_time">开始时间 <span class="required">*</span></label>
+                        <input type="datetime-local" id="start_time" name="start_time" required
+                               value="{{ activity.start_time.strftime('%Y-%m-%dT%H:%M') if activity and activity.start_time else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="end_time">结束时间</label>
+                        <input type="datetime-local" id="end_time" name="end_time"
+                               value="{{ activity.end_time.strftime('%Y-%m-%dT%H:%M') if activity and activity.end_time else '' }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="location">活动地点</label>
+                    <input type="text" id="location" name="location"
+                           value="{{ activity.location if activity else '' }}"
+                           placeholder="请输入活动地点">
+                </div>
+                <div class="form-group">
+                    <label for="description">活动描述</label>
+                    <textarea id="description" name="description" rows="6"
+                              placeholder="请输入活动描述...">{{ activity.description if activity else '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ '保存修改' if activity else '创建活动' }}</button>
+                <a href="{{ url_for('main.activities') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}工作台{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="page-header">
+        <h1>工作台</h1>
+        <p class="welcome-text">欢迎回来，{{ current_user.name }}！</p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+        <div class="stat-card stat-red">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_members }}</h3>
+                <p>党员总数</p>
+            </div>
+        </div>
+        <div class="stat-card stat-yellow">
+            <div class="stat-icon">✓</div>
+            <div class="stat-info">
+                <h3>{{ stats.formal_members }}</h3>
+                <p>正式党员</p>
+            </div>
+        </div>
+        <div class="stat-card stat-orange">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-info">
+                <h3>{{ stats.probationary_members }}</h3>
+                <p>预备党员</p>
+            </div>
+        </div>
+        <div class="stat-card stat-blue">
+            <div class="stat-icon">🌟</div>
+            <div class="stat-info">
+                <h3>{{ stats.activists }}</h3>
+                <p>入党积极分子</p>
+            </div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-icon">🏛️</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_branches }}</h3>
+                <p>党支部数</p>
+            </div>
+        </div>
+        <div class="stat-card stat-purple">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-info">
+                <h3>{{ stats.upcoming_activities }}</h3>
+                <p>待开展活动</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="dashboard-content">
+        <!-- 最新新闻 -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2>📰 最新公告</h2>
+                <a href="{{ url_for('main.news') }}" class="view-all">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if latest_news %}
+                <ul class="news-list">
+                    {% for news in latest_news %}
+                    <li class="news-item">
+                        <a href="{{ url_for('main.view_news', id=news.id) }}">
+                            {% if news.is_top %}<span class="tag tag-red">置顶</span>{% endif %}
+                            <span class="news-title">{{ news.title }}</span>
+                        </a>
+                        <span class="news-date">{{ news.created_at.strftime('%m-%d') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">暂无公告</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 近期活动 -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2>🎯 近期活动</h2>
+                <a href="{{ url_for('main.activities') }}" class="view-all">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_activities %}
+                <ul class="activity-list">
+                    {% for activity in upcoming_activities %}
+                    <li class="activity-item">
+                        <a href="{{ url_for('main.view_activity', id=activity.id) }}">
+                            <span class="activity-type tag tag-blue">{{ activity.activity_type or '活动' }}</span>
+                            <span class="activity-title">{{ activity.title }}</span>
+                        </a>
+                        <span class="activity-date">{{ activity.start_time.strftime('%m月%d日 %H:%M') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">暂无近期活动</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 近期会议 -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2>📅 近期会议</h2>
+                <a href="{{ url_for('main.meetings') }}" class="view-all">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_meetings %}
+                <ul class="meeting-list">
+                    {% for meeting in upcoming_meetings %}
+                    <li class="meeting-item">
+                        <a href="{{ url_for('main.view_meeting', id=meeting.id) }}">
+                            <span class="meeting-type tag tag-orange">{{ meeting.meeting_type or '会议' }}</span>
+                            <span class="meeting-title">{{ meeting.title }}</span>
+                        </a>
+                        <span class="meeting-date">{{ meeting.meeting_date.strftime('%m月%d日 %H:%M') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">暂无近期会议</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 快捷操作 -->
+    <div class="quick-actions">
+        <h2>快捷操作</h2>
+        <div class="action-grid">
+            <a href="{{ url_for('main.add_member') }}" class="action-btn">
+                <span class="action-icon">➕</span>
+                <span>添加党员</span>
+            </a>
+            <a href="{{ url_for('main.add_news') }}" class="action-btn">
+                <span class="action-icon">📝</span>
+                <span>发布公告</span>
+            </a>
+            <a href="{{ url_for('main.add_meeting') }}" class="action-btn">
+                <span class="action-icon">📅</span>
+                <span>创建会议</span>
+            </a>
+            <a href="{{ url_for('main.add_activity') }}" class="action-btn">
+                <span class="action-icon">🎯</span>
+                <span>创建活动</span>
+            </a>
+            <a href="{{ url_for('main.add_material') }}" class="action-btn">
+                <span class="action-icon">📚</span>
+                <span>添加学习资料</span>
+            </a>
+            <a href="{{ url_for('main.fees') }}" class="action-btn">
+                <span class="action-icon">💰</span>
+                <span>党费管理</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

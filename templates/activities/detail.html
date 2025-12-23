@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <a href="{{ url_for('main.activities') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-card">
+            <div class="detail-header">
+                <div class="activity-tags">
+                    {% if activity.activity_type %}
+                    <span class="tag tag-blue">{{ activity.activity_type }}</span>
+                    {% endif %}
+                    <span class="tag
+                        {% if activity.status == 'completed' %}tag-green
+                        {% elif activity.status == 'ongoing' %}tag-orange
+                        {% elif activity.status == 'cancelled' %}tag-gray
+                        {% else %}tag-purple{% endif %}">
+                        {% if activity.status == 'completed' %}已完成
+                        {% elif activity.status == 'ongoing' %}进行中
+                        {% elif activity.status == 'cancelled' %}已取消
+                        {% else %}待开展{% endif %}
+                    </span>
+                </div>
+                <h1>{{ activity.title }}</h1>
+            </div>
+
+            <div class="detail-section">
+                <h3>活动信息</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">开始时间</span>
+                        <span class="value">{{ activity.start_time.strftime('%Y年%m月%d日 %H:%M') }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">结束时间</span>
+                        <span class="value">{{ activity.end_time.strftime('%Y年%m月%d日 %H:%M') if activity.end_time else '待定' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">活动地点</span>
+                        <span class="value">{{ activity.location or '待定' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">组织者</span>
+                        <span class="value">{{ activity.organizer.name if activity.organizer else '待定' }}</span>
+                    </div>
+                    {% if activity.max_participants %}
+                    <div class="detail-item">
+                        <span class="label">参与人数</span>
+                        <span class="value">{{ participants|length }}/{{ activity.max_participants }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if activity.description %}
+            <div class="detail-section">
+                <h3>活动描述</h3>
+                <div class="detail-notes">
+                    {{ activity.description }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if activity.status == 'upcoming' %}
+            <div class="detail-section">
+                <h3>报名参加</h3>
+                <form method="POST" action="{{ url_for('main.signup_activity', id=activity.id) }}">
+                    <button type="submit" class="btn btn-success">立即报名</button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if participants %}
+            <div class="detail-section">
+                <h3>参与人员 ({{ participants|length }}人)</h3>
+                <div class="member-list-grid">
+                    {% for p in participants %}
+                    <div class="member-mini-card">
+                        <div class="member-avatar">{{ p.member.name[0] }}</div>
+                        <div class="member-info">
+                            <span>{{ p.member.name }}</span>
+                            <span class="signup-time">{{ p.signup_time.strftime('%m-%d %H:%M') }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="detail-meta">
+                <span>创建时间：{{ activity.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

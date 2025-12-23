@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}会议管理{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>会议管理</h1>
+        <a href="{{ url_for('main.add_meeting') }}" class="btn btn-primary">创建会议</a>
+    </div>
+
+    <!-- 分类筛选 -->
+    <div class="filter-bar">
+        <div class="category-tabs">
+            <a href="{{ url_for('main.meetings') }}" class="tab {% if not meeting_type %}active{% endif %}">全部</a>
+            <a href="{{ url_for('main.meetings', type='支部大会') }}" class="tab {% if meeting_type == '支部大会' %}active{% endif %}">支部大会</a>
+            <a href="{{ url_for('main.meetings', type='支委会') }}" class="tab {% if meeting_type == '支委会' %}active{% endif %}">支委会</a>
+            <a href="{{ url_for('main.meetings', type='党小组会') }}" class="tab {% if meeting_type == '党小组会' %}active{% endif %}">党小组会</a>
+            <a href="{{ url_for('main.meetings', type='党课') }}" class="tab {% if meeting_type == '党课' %}active{% endif %}">党课</a>
+        </div>
+    </div>
+
+    <!-- 会议列表 -->
+    <div class="meeting-list-container">
+        {% for meeting in meetings %}
+        <div class="meeting-card">
+            <div class="meeting-date">
+                <span class="date-day">{{ meeting.meeting_date.strftime('%d') }}</span>
+                <span class="date-month">{{ meeting.meeting_date.strftime('%Y-%m') }}</span>
+            </div>
+            <div class="meeting-content">
+                <div class="meeting-header">
+                    {% if meeting.meeting_type %}
+                    <span class="tag tag-blue">{{ meeting.meeting_type }}</span>
+                    {% endif %}
+                    <span class="tag
+                        {% if meeting.status == 'completed' %}tag-green
+                        {% elif meeting.status == 'cancelled' %}tag-gray
+                        {% else %}tag-orange{% endif %}">
+                        {% if meeting.status == 'completed' %}已完成
+                        {% elif meeting.status == 'cancelled' %}已取消
+                        {% else %}待召开{% endif %}
+                    </span>
+                </div>
+                <h3><a href="{{ url_for('main.view_meeting', id=meeting.id) }}">{{ meeting.title }}</a></h3>
+                <div class="meeting-info">
+                    <span>📍 {{ meeting.location or '待定' }}</span>
+                    <span>🕐 {{ meeting.meeting_date.strftime('%H:%M') }}</span>
+                </div>
+            </div>
+            <div class="meeting-actions">
+                <a href="{{ url_for('main.view_meeting', id=meeting.id) }}" class="btn btn-sm btn-info">查看</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>暂无会议记录</p>
+            <a href="{{ url_for('main.add_meeting') }}" class="btn btn-primary">创建第一个会议</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.meetings', page=pagination.prev_num, type=meeting_type) }}" class="page-link">上一页</a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('main.meetings', page=page_num, type=meeting_type) }}"
+                   class="page-link {% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.meetings', page=pagination.next_num, type=meeting_type) }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

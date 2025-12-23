@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}党费管理{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>党费管理</h1>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="fee-stats">
+        <div class="fee-stat-card">
+            <h3>{{ month }}</h3>
+            <p>当前月份</p>
+        </div>
+        <div class="fee-stat-card">
+            <h3>{{ total_fees }}</h3>
+            <p>应缴人数</p>
+        </div>
+        <div class="fee-stat-card">
+            <h3>{{ paid_fees }}</h3>
+            <p>已缴人数</p>
+        </div>
+        <div class="fee-stat-card">
+            <h3>{{ '%.1f' | format((paid_fees / total_fees * 100) if total_fees > 0 else 0) }}%</h3>
+            <p>缴纳率</p>
+        </div>
+    </div>
+
+    <!-- 操作栏 -->
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('main.fees') }}" class="filter-form">
+            <div class="filter-group">
+                <input type="month" name="month" value="{{ month }}" class="filter-input">
+            </div>
+            <div class="filter-group">
+                <select name="status" class="filter-select">
+                    <option value="">全部状态</option>
+                    <option value="paid" {% if status == 'paid' %}selected{% endif %}>已缴纳</option>
+                    <option value="unpaid" {% if status == 'unpaid' %}selected{% endif %}>未缴纳</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">查询</button>
+        </form>
+        <form method="POST" action="{{ url_for('main.generate_fees') }}" class="inline-form">
+            <input type="hidden" name="month" value="{{ month }}">
+            <button type="submit" class="btn btn-primary">生成本月党费</button>
+        </form>
+    </div>
+
+    <!-- 党费列表 -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>党员姓名</th>
+                    <th>所属支部</th>
+                    <th>党费月份</th>
+                    <th>应缴金额</th>
+                    <th>缴纳状态</th>
+                    <th>缴纳日期</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fee in fees %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('main.view_member', id=fee.member.id) }}" class="link-primary">
+                            {{ fee.member.name }}
+                        </a>
+                    </td>
+                    <td>{{ fee.member.branch.name if fee.member.branch else '-' }}</td>
+                    <td>{{ fee.fee_month }}</td>
+                    <td>¥{{ '%.2f' | format(fee.amount) }}</td>
+                    <td>
+                        {% if fee.status == 'paid' %}
+                        <span class="tag tag-green">已缴纳</span>
+                        {% else %}
+                        <span class="tag tag-orange">未缴纳</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ fee.payment_date.strftime('%Y-%m-%d') if fee.payment_date else '-' }}</td>
+                    <td class="actions">
+                        {% if fee.status == 'unpaid' %}
+                        <form method="POST" action="{{ url_for('main.pay_fee', id=fee.id) }}" class="inline-form">
+                            <button type="submit" class="btn btn-sm btn-success">确认缴纳</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted">已完成</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-row">暂无党费记录，请先生成本月党费</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.fees', page=pagination.prev_num, month=month, status=status) }}" class="page-link">上一页</a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('main.fees', page=page_num, month=month, status=status) }}"
+                   class="page-link {% if page_num == pagination.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.fees', page=pagination.next_num, month=month, status=status) }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

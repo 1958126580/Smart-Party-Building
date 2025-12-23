@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}支部详情 - {{ branch.name }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>{{ branch.name }}</h1>
+        <a href="{{ url_for('main.branches') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-card">
+            <div class="detail-section">
+                <h3>支部信息</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">支部名称</span>
+                        <span class="value">{{ branch.name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">成立日期</span>
+                        <span class="value">{{ branch.established_date.strftime('%Y年%m月%d日') if branch.established_date else '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">党员人数</span>
+                        <span class="value">{{ members|length }}人</span>
+                    </div>
+                </div>
+                {% if branch.description %}
+                <div class="detail-notes">
+                    <strong>支部简介：</strong>{{ branch.description }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="detail-section">
+                <h3>支部党员 ({{ members|length }}人)</h3>
+                {% if members %}
+                <div class="member-list-grid">
+                    {% for member in members %}
+                    <div class="member-mini-card">
+                        <div class="member-avatar">{{ member.name[0] }}</div>
+                        <div class="member-info">
+                            <a href="{{ url_for('main.view_member', id=member.id) }}">{{ member.name }}</a>
+                            <span class="member-type">{{ member.member_type or '-' }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-text">该支部暂无党员</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
